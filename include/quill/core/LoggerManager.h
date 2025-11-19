@@ -193,7 +193,8 @@ public:
       return get_logger(logger_name);
     }
 
-    return create_or_get_logger<TLogger>(logger_name, source_logger->_sinks, source_logger->_pattern_formatter_options,
+    auto sinks = source_logger->get_sinks_locked();
+    return create_or_get_logger<TLogger>(logger_name, sinks.first, source_logger->_pattern_formatter_options,
                                          source_logger->_clock_source, source_logger->_user_clock);
   }
 

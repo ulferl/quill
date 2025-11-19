@@ -17,6 +17,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <mutex>
 
 QUILL_BEGIN_NAMESPACE
 
@@ -90,12 +91,22 @@ public:
 
   /**
    * Returns a const reference to the sinks vector.
-   * @warning The returned sinks should be treated as read-only. Do not modify the Sink objects as they are used by the backend thread
+   * @warning The returned sinks should be treated as read-only. Do not modify the Sink objects as they are used by the backend thread. Use get_sinks_locked for a thread-safe version.
    * @return A constant reference to the std::vector<std::shared_ptr<Sink>> object
    */
   QUILL_NODISCARD std::vector<std::shared_ptr<Sink>> const& get_sinks() const noexcept
   {
     return _sinks;
+  }
+
+  /**
+   * Returns a pair with reference to the sinks vector together with a lock
+   * Use this version to add/remove sinks from the logger
+   * @return A pair with reference to the std::vector<std::shared_ptr<Sink>> object together with the lock
+   */
+  QUILL_NODISCARD std::pair<std::vector<std::shared_ptr<Sink>>&, std::unique_lock<std::mutex>> get_sinks_locked() noexcept
+  {
+    return std::make_pair(std::ref(_sinks), std::unique_lock<std::mutex>(_sinks_mutex));
   }
 
   /**
@@ -193,6 +204,7 @@ protected:
   // -- frontend access END --
 
   PatternFormatterOptions _pattern_formatter_options; /* Set by the frontend once and accessed by the backend to initialise PatternFormatter */
+  std::mutex _sinks_mutex;
   std::vector<std::shared_ptr<Sink>> _sinks; /* Set by the frontend once and accessed by the backend */
   std::shared_ptr<PatternFormatter> _pattern_formatter; /* The backend thread will set this once, we never access it on the frontend */
   std::shared_ptr<BacktraceStorage> _backtrace_storage; /* The backend thread will construct this, we never access it on the frontend */

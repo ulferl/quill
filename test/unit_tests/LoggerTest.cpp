@@ -40,6 +40,8 @@ TEST_CASE("check_logger")
   REQUIRE_EQ(logger_1->get_user_clock_source(), nullptr);
   REQUIRE_EQ(logger_1->get_sinks().size(), 1);
   REQUIRE_EQ(logger_1->get_sinks().front().get(), sink.get());
+  REQUIRE_EQ(logger_1->get_sinks_locked().first.size(), 1);
+  REQUIRE_EQ(logger_1->get_sinks_locked().first.front().get(), sink.get());
 
 #ifndef QUILL_NO_EXCEPTIONS
   // throw if backtrace log level is used

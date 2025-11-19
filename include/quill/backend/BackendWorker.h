@@ -984,7 +984,8 @@ private:
     std::string_view default_log_statement;
 
     // Process each sink with the appropriate formatting and filtering
-    for (auto& sink : transit_event.logger_base->_sinks)
+    auto sinks = transit_event.logger_base->get_sinks_locked();
+    for (auto& sink : sinks.first)
     {
       std::string_view log_to_write;
 
@@ -1257,7 +1258,8 @@ private:
       {
         if (logger->is_valid_logger())
         {
-          for (std::shared_ptr<Sink> const& sink : logger->_sinks)
+          auto sinks = logger->get_sinks_locked();
+          for (std::shared_ptr<Sink> const& sink : sinks.first)
           {
             Sink* logger_sink_ptr = sink.get();
             auto search_it = std::find_if(_active_sinks_cache.begin(), _active_sinks_cache.end(),
